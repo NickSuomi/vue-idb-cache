@@ -1,184 +1,74 @@
 # Vue IDB Cache
 
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Vue](https://img.shields.io/badge/Vue-3.4.21-brightgreen)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.2.2-blue)
+<!-- github-readme-standard: full -->
 
-## Overview
+Vue IDB Cache is a Vue 3 example application that fetches images from an API and caches them in IndexedDB for later visits.
 
-**Vue IDB Cache** is a Vue 3 project that demonstrates how to implement an efficient image caching system using IndexedDB. This project is designed to fetch and cache images from an API (e.g., Unsplash) to enhance performance and provide a smoother user experience.
+## What is Vue IDB Cache?
 
-## Features
+This repository demonstrates an image gallery whose browser-side cache is backed by IndexedDB. It keeps the cache implementation, gallery UI, and IndexedDB access as separate project concerns.
 
-- **IndexedDB Integration**: Efficiently cache API responses in the browser.
-- **Vue 3**: Leverage the power and flexibility of Vue 3.
-- **TypeScript**: Static type checking to improve code quality.
-- **Vite**: Fast build tool for modern web projects.
-- **Pinia**: State management for Vue applications.
-- **TailwindCSS**: Utility-first CSS framework for styling.
+It is an application example, not a published package; `package.json` marks it private.
 
-## Project Structure
+## Why Vue IDB Cache?
 
-- **`useImageCache.ts`**: Custom composable for handling image caching logic.
-- **`ImageGallery.vue`**: Vue component to display the image gallery.
-- **`idb.ts`**: Utility for interacting with IndexedDB.
-- **`package.json`**: Project dependencies and scripts.
+- Repeated image loads should be able to reuse browser-local data rather than always re-fetching it.
+- IndexedDB caching is easier to reason about when its data access is kept behind a small utility/composable boundary.
+- The project gives a concrete Vue 3, TypeScript, Vite, Pinia, and TailwindCSS example rather than a framework-agnostic abstraction.
 
-## How It Works
+## How it works
 
-The project fetches images from an API and caches them in IndexedDB. On subsequent loads, images are served from the cache if available, reducing API calls and speeding up the user experience.
+1. The gallery requests image data from its configured API.
+2. The cache layer stores image responses in IndexedDB.
+3. Later loads read cached images when available and render them in the gallery.
 
-## Getting Started
+## Quick start
 
-### Prerequisites
+### Requirements
 
-- Node.js (>=14.x)
-- npm or yarn
+- Node.js
+- pnpm; the repository rejects other package managers during install.
+- An Unsplash API key for fetching image data.
 
-### Installation
-
-1. **Clone the repository**:
-
-   ```sh
-   git clone https://github.com/your-username/vue-idb-cache.git
-   cd vue-idb-cache
-   ```
-
-2. **Install dependencies**:
-
-   Using npm:
-
-   ```sh
-   npm install
-   ```
-
-   Using yarn:
-
-   ```sh
-   yarn install
-   ```
-
-### Environment Setup
-
-Create a `.env` file in the root directory and add your Unsplash API key:
+### Install
 
 ```sh
-UNSPLASH_KEY=your_unsplash_key
+pnpm install
 ```
 
-### Running the Project
+Create `.env` with your own key:
 
-1. **Development Server**:
+```sh
+UNSPLASH_KEY=replace-with-your-key
+```
 
-   ```sh
-   npm run dev
-   ```
+### Run the gallery
 
-   This will start the development server on `http://localhost:4200`.
+```sh
+pnpm dev
+```
 
-2. **Build for Production**:
+Vite starts on port `4200` in the current project configuration.
 
-   ```sh
-   npm run build
-   ```
+## Architecture
 
-   This will create a production-ready build in the `dist` folder.
+- `src/composables/` contains the image-cache composable.
+- `src/idb.ts` contains the IndexedDB utility layer.
+- `src/components/` and `src/views/` render the gallery and application views.
 
-3. **Preview Production Build**:
+## Known limitations
 
-   ```sh
-   npm run preview
-   ```
+- Fetching new images requires a valid Unsplash API key; never commit that key.
+- This is an example application rather than a reusable published package.
+- The repository has no detected top-level license, so reuse terms are not currently granted.
 
-### Linting and Formatting
+## Verify
 
-- **Lint** the project:
-
-  ```sh
-  npm run lint
-  ```
-
-- **Format** the code:
-
-  ```sh
-  npm run format
-  ```
-
-## Integrating with Your Project
-
-To integrate the image caching system into your own Vue project, follow these steps:
-
-1. **Copy the `useImageCache.ts` composable**:
-
-   ```ts
-   import { ref } from 'vue';
-   import { openDB } from 'idb';
-
-   export function useImageCache() {
-       const images = ref([]);
-       const dbPromise = openDB('image-cache', 1, {
-           upgrade(db) {
-               db.createObjectStore('images');
-           },
-       });
-
-       const cacheImage = async (url) => {
-           const db = await dbPromise;
-           const image = await fetch(url).then(res => res.blob());
-           await db.put('images', image, url);
-       };
-
-       const loadImages = async () => {
-           const db = await dbPromise;
-           const keys = await db.getAllKeys('images');
-           images.value = await Promise.all(keys.map(key => db.get('images', key)));
-       };
-
-       return { images, cacheImage, loadImages };
-   }
-   ```
-
-2. **Use the composable in your component**:
-
-   ```vue
-   <template>
-     <div>
-       <img v-for="(image, index) in images" :key="index" :src="URL.createObjectURL(image)" />
-     </div>
-   </template>
-
-   <script setup>
-   import { useImageCache } from './useImageCache';
-
-   const { images, cacheImage, loadImages } = useImageCache();
-
-   // Cache and load images when component mounts
-   onMounted(() => {
-     const urls = ['url1', 'url2', 'url3'];
-     urls.forEach(url => cacheImage(url));
-     loadImages();
-   });
-   </script>
-   ```
-
-3. **Ensure you have the necessary dependencies**:
-
-   ```sh
-   npm install idb
-   ```
-
-## Contributing
-
-Contributions are welcome! Please open an issue or submit a pull request with your changes.
+```sh
+pnpm lint
+pnpm build
+```
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
-## Acknowledgements
-
-- [Vue.js](https://vuejs.org/)
-- [Vite](https://vitejs.dev/)
-- [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)
-- [TailwindCSS](https://tailwindcss.com/)
-- [idb](https://github.com/jakearchibald/idb)
+No license is currently granted.
