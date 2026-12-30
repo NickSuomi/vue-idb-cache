@@ -1,2 +1,3 @@
 minimumReleaseAgeExclude:
   - axios@1.23.0
+  - minimatch@11.0.31
